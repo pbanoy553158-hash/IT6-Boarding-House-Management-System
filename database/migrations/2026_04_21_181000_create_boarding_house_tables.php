@@ -142,6 +142,23 @@ return new class extends Migration
                 AND YEAR(payment_date) = YEAR(CURRENT_DATE)
             )
         ");
+
+        DB::statement("
+            CREATE VIEW view_tenant_billing AS
+            SELECT 
+                t.tenant_id, 
+                t.first_name, 
+                t.last_name,
+                r.price_per_month AS room_rent,
+                COALESCE(SUM(a.monthly_fee), 0) AS appliance_fees,
+                (r.price_per_month + COALESCE(SUM(a.monthly_fee), 0)) AS total_monthly_due
+            FROM tenants t
+            JOIN stayrecords s ON t.tenant_id = s.tenant_id AND s.move_out_date IS NULL
+            JOIN rooms r ON s.room_id = r.room_id
+            LEFT JOIN tenant_appliances ta ON t.tenant_id = ta.tenant_id AND ta.end_date IS NULL
+            LEFT JOIN appliances a ON ta.appliance_id = a.appliance_id
+            GROUP BY t.tenant_id, t.first_name, t.last_name, r.price_per_month
+        ");
     }
 
     /**

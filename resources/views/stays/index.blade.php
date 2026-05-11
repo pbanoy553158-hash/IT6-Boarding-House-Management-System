@@ -40,9 +40,9 @@
     <div class="relative w-full md:w-56">
         <select onchange="location = this.value;" 
                 class="w-full pl-4 pr-10 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none appearance-none focus:ring-4 focus:ring-blue-500/5 focus:border-[#2563eb] transition shadow-sm cursor-pointer">
-            <option value="{{ route('stays.index') }}" {{ !$status ? 'selected' : '' }}>All Records</option>
-            <option value="{{ route('stays.index', ['status' => 'active']) }}" {{ $status === 'active' ? 'selected' : '' }}>Current Residents (Active)</option>
-            <option value="{{ route('stays.index', ['status' => 'inactive']) }}" {{ $status === 'inactive' ? 'selected' : '' }}>Past Residents (Moved Out)</option>
+            <option value="{{ route('stays.index') }}" {{ !request('status') ? 'selected' : '' }}>All Records</option>
+            <option value="{{ route('stays.index', ['status' => 'active']) }}" {{ request('status') === 'active' ? 'selected' : '' }}>Current Residents (Active)</option>
+            <option value="{{ route('stays.index', ['status' => 'inactive']) }}" {{ request('status') === 'inactive' ? 'selected' : '' }}>Past Residents (Moved Out)</option>
         </select>
         <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
     </div>
@@ -81,7 +81,7 @@
             <tbody class="divide-y divide-slate-50">
             @forelse($stays as $stay)
                 <tr class="stay-row hover:bg-blue-50/30 transition-colors group" 
-                    data-search="{{ strtolower(($stay->tenant->full_name ?? '') . ' room ' . ($stay->room->room_number ?? '')) }}">
+                    data-search="{{ strtolower(($stay->tenant->first_name ?? '') . ' ' . ($stay->tenant->last_name ?? '') . ' room ' . ($stay->room->room_number ?? '')) }}">
                     
                     <td class="px-8 py-3">
                         <div class="flex items-center gap-3">
@@ -90,7 +90,7 @@
                             </div>
                             <div class="min-w-0">
                                 <p class="font-bold text-slate-800 text-sm leading-tight truncate">
-                                    {{ $stay->tenant->full_name ?? 'n/a' }}
+                                    {{ $stay->tenant->first_name ?? '' }} {{ $stay->tenant->last_name ?? '' }}
                                     @if(!($stay->tenant->is_active ?? true))
                                         <span class="ml-1 text-[8px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded uppercase font-black">Moved Out</span>
                                     @endif
@@ -135,8 +135,10 @@
                             </button>
 
                             @if(is_null($stay->move_out_date))
+                                {{-- THE FIX: Changed to POST with @method('PATCH') --}}
                                 <form action="{{ route('stays.checkout', $stay->stay_id) }}" method="POST" onsubmit="return confirm('Process check-out for this resident?')">
                                     @csrf
+                                    @method('PATCH')
                                     <button type="submit" class="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-all active:scale-95" title="Check-out">
                                         <i data-lucide="log-out" class="w-4 h-4"></i>
                                     </button>
@@ -185,7 +187,7 @@
                     <select name="tenant_id" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500/20 outline-none font-medium">
                         <option value="" disabled selected>Choose an active tenant...</option>
                         @foreach($tenants as $tenant)
-                            <option value="{{ $tenant->tenant_id }}">{{ $tenant->full_name }}</option>
+                            <option value="{{ $tenant->tenant_id }}">{{ $tenant->first_name }} {{ $tenant->last_name }}</option>
                         @endforeach
                     </select>
                 </div>

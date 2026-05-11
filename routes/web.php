@@ -77,11 +77,11 @@ Route::middleware('auth')->group(function () {
         // Tenant Assignments
         Route::get('/tenant-records', [TenantApplianceController::class, 'index'])->name('tenant_records');
         Route::post('/assign', [TenantApplianceController::class, 'store'])->name('assign');
-        Route::put('/update/{id}', [TenantApplianceController::class, 'update_record']); 
         
-        // Critical Fix: Missing end_assignment route
+        // CHANGED: Pointed to 'update' method to match TenantApplianceController.php
+        Route::put('/update/{id}', [TenantApplianceController::class, 'update'])->name('update_record'); 
+        
         Route::patch('/end-assignment/{tenant_id}', [TenantApplianceController::class, 'endAssignment'])->name('end_assignment');
-
         Route::delete('/unassign-all/{tenant_id}', [TenantApplianceController::class, 'unassignAll'])->name('unassign_all');
         Route::delete('/remove/{id}', [TenantApplianceController::class, 'destroy'])->name('destroy_record');
     });
